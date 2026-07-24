@@ -175,6 +175,10 @@ PERMISSIONS: dict[str, set[str]] = {
         "org:update",
         "decisions:override",
         "dashboard:read",
+        "activities:create",
+        "activities:read",
+        "activities:update",
+        "activities:delete",
     },
     Role.MANAGER: {
         "leads:create",
@@ -200,6 +204,10 @@ PERMISSIONS: dict[str, set[str]] = {
         "audit:read",
         "decisions:override",
         "dashboard:read",
+        "activities:create",
+        "activities:read",
+        "activities:update",
+        "activities:delete",
     },
     Role.SALES_REP: {
         "leads:create",
@@ -218,6 +226,9 @@ PERMISSIONS: dict[str, set[str]] = {
         "analytics:read",
         "decisions:override",
         "dashboard:read",
+        "activities:create",
+        "activities:read",
+        "activities:update",
     },
     Role.VIEWER: {
         "leads:read",
@@ -228,6 +239,7 @@ PERMISSIONS: dict[str, set[str]] = {
         "analytics:read",
         "agents:read",
         "dashboard:read",
+        "activities:read",
     },
 }
 

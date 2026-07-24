@@ -24,7 +24,7 @@ class CurrentUser:
 
 
 async def get_current_user(
-    authorization: str = Header(..., alias="Authorization"),
+    authorization: str | None = Header(None, alias="Authorization"),
 ) -> CurrentUser:
     """Extract and validate the current user from the JWT Bearer token.
 
@@ -32,6 +32,9 @@ async def get_current_user(
         async def my_endpoint(user: CurrentUser = Depends(get_current_user)):
             ...
     """
+    if not authorization:
+        raise AuthenticationError("Authorization header is missing")
+
     if not authorization.startswith("Bearer "):
         raise AuthenticationError("Invalid authorization header format")
 
