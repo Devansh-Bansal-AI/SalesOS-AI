@@ -5,7 +5,6 @@
 # Lead CRM context, and Multi-LLM intelligence for SDR assistance.
 # ============================================================
 
-from typing import Any
 from uuid import UUID
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -75,8 +74,8 @@ class CopilotService:
                 )
                 lead_context_str += f"\nRelevant Knowledge Base:\n{kb_text}\n"
                 sources.append("Qdrant Sales Knowledge Base")
-        except Exception:
-            pass  # Fall back gracefully if Qdrant isn't running locally
+        except Exception as exc:
+            logger.debug("qdrant_unavailable", error=str(exc))
 
         # 3. Formulate LLM prompt
         system_prompt = (
@@ -111,7 +110,11 @@ class CopilotService:
         except Exception as e:
             logger.warning("copilot_llm_fallback", error=str(e))
             return CopilotQueryResponse(
-                answer=f"Based on our sales playbook: To address '{request.prompt}', focus on clarifying budget authority and offering a targeted 15-minute discovery call.",
+                answer=(
+                    f"Based on our sales playbook: To address '{request.prompt}', "
+                    "focus on clarifying budget authority and offering a "
+                    "targeted 15-minute discovery call."
+                ),
                 sources=sources or ["SalesOS Default Playbook"],
                 suggested_actions=["Draft quick outreach", "Review qualification score"],
                 confidence=0.85,
@@ -131,13 +134,21 @@ class CopilotService:
         first_name = lead.first_name or "there"
 
         system_prompt = (
-            f"You are an expert SDR copywriter. Draft a {request.tone} email that is {request.max_length} in length. "
+            f"You are an expert SDR copywriter. "
+            f"Draft a {request.tone} email that is "
+            f"{request.max_length} in length. "
             "Do not sound robotic or template-heavy."
         )
 
+        default_instr = (
+            "Follow up regarding our autonomous "
+            "sales automation solution."
+        )
         user_prompt = (
-            f"Target: {first_name} ({lead.job_title or 'Executive'}) at {company_name}.\n"
-            f"Instructions: {request.instructions or 'Follow up regarding our autonomous sales automation solution.'}"
+            f"Target: {first_name} "
+            f"({lead.job_title or 'Executive'}) "
+            f"at {company_name}.\n"
+            f"Instructions: {request.instructions or default_instr}"
         )
 
         try:
@@ -163,7 +174,10 @@ class CopilotService:
                 subject=subject,
                 body_text=body_text,
                 body_html=body_html,
-                reasoning=f"Tailored with {request.tone} tone and {request.max_length} length for {company_name}.",
+                reasoning=(
+                    f"Tailored with {request.tone} tone and "
+                    f"{request.max_length} length for {company_name}."
+                ),
             )
         except Exception as e:
             logger.warning("email_draft_llm_fallback", error=str(e))
@@ -171,7 +185,8 @@ class CopilotService:
             body = (
                 f"Hi {first_name},\n\n"
                 f"I noticed {company_name} is scaling sales operations. "
-                "SalesOS AI helps teams automate lead qualification and booking with 24/7 AI SDRs.\n\n"
+                "SalesOS AI helps teams automate lead "
+                "qualification and booking with 24/7 AI SDRs.\n\n"
                 "Would you be open to a quick 10-minute demo this Thursday?\n\nBest,\nSalesOps Team"
             )
             body_html_content = body.replace('\n\n', '</p><p>')
@@ -217,8 +232,18 @@ class CopilotService:
                 "4. Next steps & pilot onboarding timeline (5 min)",
             ],
             objection_playbook={
-                "Budget Constraints": "Highlight ROI: 1 autonomous SDR replaces $85k/yr headcount cost while processing 10x lead volume.",
-                "Security & Compliance": "Emphasize SOC2 Type II readiness, tenant isolation, and strict PII encryption at rest.",
-                "Implementation Effort": "Zero-friction setup: Plug-and-play REST API and pre-built CRM sync in under 30 minutes.",
+                "Budget Constraints": (
+                    "Highlight ROI: 1 autonomous SDR replaces "
+                    "$85k/yr headcount cost while processing "
+                    "10x lead volume."
+                ),
+                "Security & Compliance": (
+                    "Emphasize SOC2 Type II readiness, tenant "
+                    "isolation, and strict PII encryption at rest."
+                ),
+                "Implementation Effort": (
+                    "Zero-friction setup: Plug-and-play REST API "
+                    "and pre-built CRM sync in under 30 minutes."
+                ),
             },
         )

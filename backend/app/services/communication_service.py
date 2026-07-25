@@ -181,7 +181,7 @@ class CommunicationService:
                 email_id=str(email.id),
                 error=str(e),
             )
-            raise ExternalServiceError("email", str(e))
+            raise ExternalServiceError("email", str(e)) from e
 
         # Record outbound message in conversation
         await self.conv_service.add_message(

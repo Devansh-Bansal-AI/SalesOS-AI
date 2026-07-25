@@ -6,7 +6,7 @@
 
 from collections.abc import Sequence
 from datetime import UTC
-from typing import Any, Generic, TypeVar
+from typing import Any, TypeVar
 from uuid import UUID
 
 from sqlalchemy import func, select
@@ -17,7 +17,7 @@ from app.db.base import Base
 ModelType = TypeVar("ModelType", bound=Base)
 
 
-class BaseRepository(Generic[ModelType]):
+class BaseRepository[ModelType: Base]:
     """Generic repository providing standard CRUD operations.
 
     Subclass this for each model and add domain-specific queries.

@@ -150,7 +150,7 @@ async def receive_inbound_email(
     from app.core.config import get_settings
     from app.services.communication_service import CommunicationService
 
-    settings = get_settings()
+    get_settings()
 
     # FIXME(v1.1): Resolve organization_id from to_email domain.
     # Requires an org-email mapping table (e.g., org_email_domains).

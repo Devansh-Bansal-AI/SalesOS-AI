@@ -10,7 +10,6 @@ from typing import Any, Literal
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-
 _INSECURE_SECRET_DEFAULTS = {
     "change-me-to-a-random-64-char-string",
     "change-me-to-another-random-64-char-string",
@@ -47,7 +46,8 @@ class Settings(BaseSettings):
 
         msg = (
             f"SECURITY: {', '.join(insecure)} using default placeholder values. "
-            f"Generate proper secrets: python -c \"import secrets; print(secrets.token_urlsafe(64))\""
+            "Generate proper secrets: "
+            'python -c "import secrets; print(secrets.token_urlsafe(64))"'
         )
 
         if self.APP_ENV in ("production", "staging"):
@@ -86,8 +86,8 @@ class Settings(BaseSettings):
 
                 try:
                     return json.loads(v_str)
-                except Exception:
-                    pass
+                except Exception:  # noqa: S110
+                    pass  # Fall through to CSV parsing
             return [origin.strip() for origin in v_str.split(",") if origin.strip()]
         return v
 
@@ -106,9 +106,15 @@ class Settings(BaseSettings):
             if url.startswith("postgresql://"):
                 url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
             # Convert sslmode to ssl for asyncpg driver
-            url = url.replace("sslmode=require", "ssl=require").replace("sslmode=prefer", "ssl=prefer")
+            url = (
+                url.replace("sslmode=require", "ssl=require")
+                .replace("sslmode=prefer", "ssl=prefer")
+            )
             # Remove unsupported channel binding param if present
-            url = url.replace("&channel_binding=require", "").replace("?channel_binding=require", "")
+            url = (
+                url.replace("&channel_binding=require", "")
+                .replace("?channel_binding=require", "")
+            )
             return url
         return (
             f"postgresql+asyncpg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}"

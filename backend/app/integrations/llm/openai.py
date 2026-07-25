@@ -79,7 +79,7 @@ class OpenAIProvider(LLMProvider):
 
         except Exception as e:
             logger.error("openai_error", model=model_name, error=str(e))
-            raise LLMError("openai", str(e))
+            raise LLMError("openai", str(e)) from e
 
     async def generate_structured(
         self,

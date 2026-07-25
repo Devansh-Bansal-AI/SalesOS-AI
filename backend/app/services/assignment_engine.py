@@ -125,7 +125,10 @@ class AssignmentEngine:
         return AssignmentResult(
             assigned_to=selected.id,
             strategy_used=AssignmentStrategy.ROUND_ROBIN,
-            reason=f"Round-robin rotation (position {index % len(candidates) + 1}/{len(candidates)})",
+            reason=(
+                f"Round-robin rotation "
+                f"(position {index % len(candidates) + 1}/{len(candidates)})"
+            ),
             candidates_evaluated=len(candidates),
         )
 

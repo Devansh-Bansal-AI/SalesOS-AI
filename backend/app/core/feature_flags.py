@@ -119,7 +119,7 @@ class FeatureFlags:
             redis_value = await self._check_redis(flag_name, organization_id)
             if redis_value is not None:
                 return redis_value
-        except Exception:
+        except Exception:  # noqa: S110
             pass  # Redis unavailable — fall through to defaults
 
         # 2. Check in-memory overrides

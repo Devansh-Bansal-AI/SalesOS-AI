@@ -96,11 +96,17 @@ def send_meeting_reminders() -> dict:
                 try:
                     # Log reminder activity
                     crm = CRMService(session)
+                    mins_left = int(
+                        (meeting.scheduled_at - now).total_seconds() / 60
+                    )
                     await crm.log_activity(
                         meeting.organization_id,
                         meeting.lead_id,
                         activity_type="meeting_reminder",
-                        title=f"🔔 Meeting in {int((meeting.scheduled_at - now).total_seconds() / 60)} min: {meeting.title}",
+                        title=(
+                            f"🔔 Meeting in {mins_left} min: "
+                            f"{meeting.title}"
+                        ),
                         metadata={
                             "meeting_id": str(meeting.id),
                             "scheduled_at": meeting.scheduled_at.isoformat(),

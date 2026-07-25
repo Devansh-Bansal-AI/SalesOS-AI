@@ -39,7 +39,7 @@ async def handle_inbound_message(event: DomainEvent, session) -> None:
     message_id = event.payload.get("message_id")
     lead_id = event.payload.get("lead_id")
     body_text = event.payload.get("body_text", "")
-    channel = event.payload.get("channel", "email")
+    event.payload.get("channel", "email")
 
     if not message_id or not lead_id:
         logger.warning("inbound_message_missing_data", event_id=str(event.id))

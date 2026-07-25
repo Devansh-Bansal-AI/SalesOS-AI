@@ -261,11 +261,10 @@ class DecisionEngine:
             if rule.name == "auto_book_demo":
                 if not await self.flags.is_enabled("auto_booking", organization_id=organization_id):
                     continue
-            elif rule.name == "auto_disqualify":
-                if not await self.flags.is_enabled(
-                    "auto_disqualify", organization_id=organization_id
-                ):
-                    continue
+            elif rule.name == "auto_disqualify" and not await self.flags.is_enabled(
+                "auto_disqualify", organization_id=organization_id
+            ):
+                continue
 
             decision = rule.evaluate(context)
             if decision is not None:

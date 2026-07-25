@@ -85,7 +85,7 @@ class ClaudeProvider(LLMProvider):
 
         except Exception as e:
             logger.error("claude_error", model=model_name, error=str(e))
-            raise LLMError("claude", str(e))
+            raise LLMError("claude", str(e)) from e
 
     async def generate_structured(
         self,

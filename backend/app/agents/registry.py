@@ -130,8 +130,8 @@ class AgentRegistry:
                         and arg.__name__.endswith(suffix)
                     ):
                         return arg.model_json_schema()
-        except Exception:
-            pass
+        except Exception:  # noqa: S110
+            return None
         return None
 
 

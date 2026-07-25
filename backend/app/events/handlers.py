@@ -22,7 +22,7 @@ async def handle_lead_created(event: DomainEvent, session) -> None:
     This is the main entry point for the entire lead pipeline:
       LEAD_CREATED → lead_lifecycle workflow → validate → qualify → enrich → decide
     """
-    flags = get_feature_flags()
+    get_feature_flags()
 
     lead_id = event.payload.get("lead_id")
     email = event.payload.get("email")

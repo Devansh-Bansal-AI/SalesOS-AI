@@ -11,8 +11,9 @@ import { useState, useEffect, useCallback } from 'react';
  * @param {Function} apiFn - API function to call
  * @param {Array} deps - Dependencies to re-fetch on change
  * @param {boolean} immediate - Whether to fetch immediately
+ * @param {number} pollingInterval - Optional interval in milliseconds to poll the API in the background
  */
-export function useApi(apiFn, deps = [], immediate = true) {
+export function useApi(apiFn, deps = [], immediate = true, pollingInterval = null) {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(immediate);
   const [error, setError] = useState(null);
@@ -32,10 +33,32 @@ export function useApi(apiFn, deps = [], immediate = true) {
     }
   }, [apiFn]);
 
+  // Background fetch without triggering loading state (to prevent UI flashes)
+  const backgroundExecute = useCallback(async (...args) => {
+    try {
+      const res = await apiFn(...args);
+      setData(res.data);
+      return res.data;
+    } catch (err) {
+      console.error('Background fetch failed:', err);
+    }
+  }, [apiFn]);
+
   useEffect(() => {
     if (immediate) {
       execute().catch(() => {});
     }
+
+    let intervalId = null;
+    if (pollingInterval) {
+      intervalId = setInterval(() => {
+        backgroundExecute();
+      }, pollingInterval);
+    }
+
+    return () => {
+      if (intervalId) clearInterval(intervalId);
+    };
   }, deps);
 
   return { data, loading, error, execute, setData };

@@ -205,7 +205,10 @@ class SLAService:
                 organization_id,
                 violation.lead_id,
                 activity_type="sla_violation",
-                title=f"⏰ SLA Violation: {violation.violation_type} ({violation.minutes_overdue} min overdue)",
+                title=(
+                    f"⏰ SLA Violation: {violation.violation_type} "
+                    f"({violation.minutes_overdue} min overdue)"
+                ),
                 metadata={
                     "violation_type": violation.violation_type,
                     "minutes_overdue": violation.minutes_overdue,

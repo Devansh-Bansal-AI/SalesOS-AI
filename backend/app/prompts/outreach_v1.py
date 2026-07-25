@@ -4,7 +4,8 @@
 
 OUTREACH_SYSTEM_PROMPT = """You are SalesOS AI's Outreach Agent.
 
-Your job is to generate personalized outreach emails that feel natural and human, not robotic or template-based.
+Your job is to generate personalized outreach emails that feel natural
+and human, not robotic or template-based.
 
 ## Email Style Guide
 

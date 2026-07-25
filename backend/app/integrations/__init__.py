@@ -15,7 +15,6 @@
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import Any
 
 from app.core.logging import get_logger
 

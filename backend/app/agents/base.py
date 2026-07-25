@@ -16,7 +16,7 @@
 import time
 from abc import ABC, abstractmethod
 from datetime import UTC, datetime
-from typing import Generic, TypeVar
+from typing import TypeVar
 from uuid import UUID
 
 from pydantic import BaseModel
@@ -35,7 +35,7 @@ OutputT = TypeVar("OutputT", bound=BaseModel)
 logger = get_logger("agent")
 
 
-class BaseAgent(ABC, Generic[InputT, OutputT]):
+class BaseAgent[InputT: BaseModel, OutputT: BaseModel](ABC):
     """Abstract base class that all AI agents must implement.
 
     Provides:

@@ -8,6 +8,8 @@ from enum import StrEnum
 from typing import Any
 from uuid import UUID
 
+# ── Password Hashing ────────────────────────────────────────
+import bcrypt
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 
@@ -16,10 +18,6 @@ from app.core.exceptions import (
     AuthenticationError,
     AuthorizationError,
 )
-
-# ── Password Hashing ────────────────────────────────────────
-
-import bcrypt
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
@@ -111,7 +109,7 @@ def decode_token(token: str) -> dict[str, Any]:
         )
         return payload
     except JWTError as e:
-        raise AuthenticationError(f"Invalid token: {e}")
+        raise AuthenticationError(f"Invalid token: {e}") from e
 
 
 def verify_access_token(token: str) -> dict[str, Any]:

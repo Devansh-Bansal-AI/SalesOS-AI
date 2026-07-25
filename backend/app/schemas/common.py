@@ -4,7 +4,7 @@
 # ============================================================
 
 from datetime import datetime
-from typing import Any, Generic, TypeVar
+from typing import Any, TypeVar
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -24,7 +24,7 @@ class PaginationMeta(BaseModel):
     total_pages: int = 0
 
 
-class APIResponse(BaseModel, Generic[T]):
+class APIResponse[T](BaseModel):
     """Standard API response envelope."""
 
     success: bool = True

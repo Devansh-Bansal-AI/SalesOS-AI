@@ -184,7 +184,7 @@ class TelemetryEmitter:
                 llm_provider=event.llm_provider,
             ).inc(event.estimated_cost_usd)
 
-        except Exception:
+        except Exception:  # noqa: S110
             pass  # Prometheus not available — degrade gracefully
 
     @asynccontextmanager

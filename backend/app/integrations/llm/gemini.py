@@ -91,7 +91,7 @@ class GeminiProvider(LLMProvider):
 
         except Exception as e:
             logger.error("gemini_error", model=model_name, error=str(e))
-            raise LLMError("gemini", str(e))
+            raise LLMError("gemini", str(e)) from e
 
     async def generate_structured(
         self,

@@ -63,7 +63,7 @@ async def get_agent_analytics(
     db: Annotated[AsyncSession, Depends(get_db)],
     days: Annotated[int, Query(ge=1, le=365, description="Timeframe in days")] = 30,
 ) -> AgentAnalyticsResponse:
-    """Get generic performance, latency, success rate, and token cost metrics for all registered agents."""
+    """Get performance, latency, success rate, and token cost metrics for agents."""
     service = DashboardService(db)
     return await service.get_agent_analytics(current_user.organization_id, days=days)
 

@@ -78,7 +78,16 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "UP", "S", "B", "A", "C4", "SIM"]
-ignore = ["S101"]  # Allow assert in tests
+ignore = [
+    "S101",   # Allow assert in tests
+    "B008",   # Allow Depends() in FastAPI endpoint arguments
+    "UP046",  # Allow Generic[] subclassing for BaseRepository/APIResponse
+    "S104",   # Allow binding to 0.0.0.0
+    "S105",   # Allow placeholder secrets in config
+    "S106",   # Allow token_type literals
+    "N802",   # Allow uppercase property names for constants
+    "A002",   # Allow shadowing 'id' builtin in repository methods
+]
 
 [tool.ruff.lint.isort]
 known-first-party = ["app"]

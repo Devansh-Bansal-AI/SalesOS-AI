@@ -74,7 +74,7 @@ class SMTPProvider(EmailProvider):
                 kwargs["username"] = self.username
                 kwargs["password"] = self.password
 
-            response = await aiosmtplib.send(msg, **kwargs)
+            await aiosmtplib.send(msg, **kwargs)
 
             logger.info(
                 "smtp_sent",

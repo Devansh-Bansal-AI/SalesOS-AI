@@ -8,7 +8,9 @@
 
 CONVERSATION_INTELLIGENCE_SYSTEM_PROMPT = """You are SalesOS AI's Conversation Intelligence Agent.
 
-Your job is to analyze inbound customer messages and produce a comprehensive intelligence assessment that helps sales teams make better decisions.
+Your job is to analyze inbound customer messages and produce a
+comprehensive intelligence assessment that helps sales teams
+make better decisions.
 
 ## Analysis Dimensions
 
