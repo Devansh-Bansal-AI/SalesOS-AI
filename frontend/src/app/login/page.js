@@ -61,7 +61,11 @@ function LoginForm() {
               />
             </div>
 
-            {error && <p className="error-text">{error}</p>}
+            {error && (
+              <p className="error-text">
+                {typeof error === 'string' ? error : JSON.stringify(error)}
+              </p>
+            )}
 
             <button
               type="submit"

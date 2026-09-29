@@ -85,11 +85,20 @@ async function request(method, path, { body, params, requiresAuth = true } = {})
     if (at) headers['Authorization'] = `Bearer ${at}`;
   }
 
-  let res = await fetch(url.toString(), {
-    method,
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-  });
+  let res;
+  try {
+    res = await fetch(url.toString(), {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  } catch (err) {
+    throw new ApiError(
+      `Network connection failed: ${err.message || 'Server unreachable'}`,
+      0,
+      null
+    );
+  }
 
   // Auto-refresh on 401
   if (res.status === 401 && requiresAuth && refreshToken) {
@@ -113,11 +122,23 @@ async function request(method, path, { body, params, requiresAuth = true } = {})
   const json = await res.json().catch(() => null);
 
   if (!res.ok) {
-    throw new ApiError(
-      json?.detail || json?.message || `Request failed (${res.status})`,
-      res.status,
-      json
-    );
+    let errorMsg = `Request failed (${res.status})`;
+    if (json) {
+      if (typeof json.detail === 'string') {
+        errorMsg = json.detail;
+      } else if (Array.isArray(json.detail) && json.detail.length > 0) {
+        errorMsg = json.detail
+          .map((d) => (d.msg ? d.msg.replace(/^Value error,\s*/, '') : (typeof d === 'string' ? d : JSON.stringify(d))))
+          .join(', ');
+      } else if (Array.isArray(json.errors) && json.errors.length > 0) {
+        errorMsg = json.errors
+          .map((e) => e.message || e.code)
+          .join(', ');
+      } else if (typeof json.message === 'string') {
+        errorMsg = json.message;
+      }
+    }
+    throw new ApiError(errorMsg, res.status, json);
   }
 
   return json;

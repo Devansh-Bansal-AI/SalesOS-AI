@@ -37,10 +37,12 @@ export function useApi(apiFn, deps = [], immediate = true, pollingInterval = nul
   const backgroundExecute = useCallback(async (...args) => {
     try {
       const res = await apiFn(...args);
-      setData(res.data);
-      return res.data;
-    } catch (err) {
-      console.error('Background fetch failed:', err);
+      if (res?.data) {
+        setData(res.data);
+      }
+      return res?.data;
+    } catch {
+      // Silently ignore background polling glitches
     }
   }, [apiFn]);
 

@@ -226,19 +226,19 @@ function SLAAlert({ violations }) {
 export default function DashboardPage() {
   const { data: pipeline, loading: pipeLoading } = useApi(
     useCallback(() => api.getPipelineMetrics({ days: 30 }), []),
-    [], true, 5000 // Poll every 5 seconds
+    [], true, 30000 // Poll every 30 seconds
   );
   const { data: conversion } = useApi(
     useCallback(() => api.getConversionMetrics({ days: 30 }), []),
-    [], true, 5000
+    [], true, 30000
   );
   const { data: reps } = useApi(
     useCallback(() => api.getRepPerformance({ days: 30 }), []),
-    [], true, 10000 // Poll every 10 seconds for leaderboard
+    [], true, 30000
   );
   const { data: violations } = useApi(
     useCallback(() => api.getSLAViolations(), []),
-    [], true, 5000
+    [], true, 30000
   );
 
   return (

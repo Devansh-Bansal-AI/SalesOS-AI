@@ -112,9 +112,16 @@ function RegisterForm() {
                 required
                 minLength={8}
               />
+              <span style={{ fontSize: '0.75rem', color: '#94a3b8', marginTop: '4px', display: 'block' }}>
+                Must be at least 8 characters with uppercase, lowercase, number, and special character (!@#$%...).
+              </span>
             </div>
 
-            {error && <p className="error-text">{error}</p>}
+            {error && (
+              <p className="error-text">
+                {typeof error === 'string' ? error : JSON.stringify(error)}
+              </p>
+            )}
 
             <button
               type="submit"

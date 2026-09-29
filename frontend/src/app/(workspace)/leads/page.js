@@ -20,6 +20,8 @@ export default function LeadsPage() {
   const [page, setPage] = useState(1);
   const [statusFilter, setStatusFilter] = useState('all');
   const [search, setSearch] = useState('');
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   const debouncedSearch = useDebounce(search, 300);
 
   const fetchLeads = useCallback(() => {
@@ -27,17 +29,23 @@ export default function LeadsPage() {
     if (statusFilter !== 'all') params.status = statusFilter;
     if (debouncedSearch) params.search = debouncedSearch;
     return api.getLeads(params);
-  }, [page, statusFilter, debouncedSearch]);
+  }, [page, statusFilter, debouncedSearch, refreshKey]);
 
-  const { data: leads, loading, error } = useApi(fetchLeads, [page, statusFilter, debouncedSearch]);
+  const { data: leads, loading, error } = useApi(fetchLeads, [page, statusFilter, debouncedSearch, refreshKey]);
 
   return (
     <div>
-      <div className="page-header">
+      <div className="page-header flex items-center justify-between">
         <div>
           <h1 className="page-title">Leads</h1>
           <p className="page-subtitle">Manage your sales pipeline</p>
         </div>
+        <button
+          className="btn btn-primary"
+          onClick={() => setShowAddModal(true)}
+        >
+          + Add Lead
+        </button>
       </div>
 
       {/* Filters */}
@@ -166,6 +174,162 @@ export default function LeadsPage() {
           </button>
         </div>
       )}
+
+      {/* Add Lead Modal */}
+      {showAddModal && (
+        <AddLeadModal
+          onClose={() => setShowAddModal(false)}
+          onCreated={() => setRefreshKey((k) => k + 1)}
+        />
+      )}
+    </div>
+  );
+}
+
+function AddLeadModal({ onClose, onCreated }) {
+  const [form, setForm] = useState({
+    first_name: '',
+    last_name: '',
+    email: '',
+    company_name: '',
+    job_title: '',
+    source: 'website',
+  });
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleChange = (e) => {
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+    try {
+      await api.createLead(form);
+      onCreated();
+      onClose();
+    } catch (err) {
+      setError(err.message || 'Failed to create lead');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 520 }}>
+        <div className="flex items-center justify-between" style={{ marginBottom: 'var(--space-4)' }}>
+          <h2 style={{ fontSize: '1.25rem', fontWeight: 600 }}>Create New Lead</h2>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={onClose}
+            style={{ padding: '2px 8px' }}
+          >
+            ✕
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3">
+          <div className="flex gap-3">
+            <div className="input-group" style={{ flex: 1 }}>
+              <label>First Name</label>
+              <input
+                name="first_name"
+                className="input"
+                placeholder="John"
+                value={form.first_name}
+                onChange={handleChange}
+              />
+            </div>
+            <div className="input-group" style={{ flex: 1 }}>
+              <label>Last Name</label>
+              <input
+                name="last_name"
+                className="input"
+                placeholder="Doe"
+                value={form.last_name}
+                onChange={handleChange}
+              />
+            </div>
+          </div>
+
+          <div className="input-group">
+            <label>Work Email *</label>
+            <input
+              name="email"
+              type="email"
+              className="input"
+              placeholder="john@company.com"
+              value={form.email}
+              onChange={handleChange}
+              required
+            />
+          </div>
+
+          <div className="flex gap-3">
+            <div className="input-group" style={{ flex: 1 }}>
+              <label>Company Name</label>
+              <input
+                name="company_name"
+                className="input"
+                placeholder="Acme Corp"
+                value={form.company_name}
+                onChange={handleChange}
+              />
+            </div>
+            <div className="input-group" style={{ flex: 1 }}>
+              <label>Job Title</label>
+              <input
+                name="job_title"
+                className="input"
+                placeholder="VP of Operations"
+                value={form.job_title}
+                onChange={handleChange}
+              />
+            </div>
+          </div>
+
+          <div className="input-group">
+            <label>Lead Source</label>
+            <select
+              name="source"
+              className="input"
+              value={form.source}
+              onChange={handleChange}
+            >
+              <option value="website">Website</option>
+              <option value="referral">Referral</option>
+              <option value="email">Email</option>
+              <option value="form">Inbound Form</option>
+              <option value="marketplace">Marketplace</option>
+              <option value="api">API</option>
+            </select>
+          </div>
+
+          {error && <p className="error-text">{error}</p>}
+
+          <div className="flex justify-end gap-3" style={{ marginTop: 'var(--space-2)' }}>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={onClose}
+              disabled={loading}
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="btn btn-primary"
+              disabled={loading}
+            >
+              {loading ? 'Adding...' : 'Add Lead & Trigger AI'}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
